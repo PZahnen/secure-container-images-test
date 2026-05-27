@@ -66,4 +66,4 @@ bei beiden Event manual erlauben
 
 # Stand:
 
-Manuelle Anstoßen der Pipeline scheitert noch mit einem Fehler
+Klappt alles
