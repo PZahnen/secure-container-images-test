@@ -1,0 +1,29 @@
+steps:
+  build:
+    image: docker:cli
+    commands:
+      - docker build -t ghcr.io/pzahnen/cosign-test:0.1.0 .
+
+  push:
+    image: docker:cli
+    environment:
+      GHCR_USERNAME:
+        from_secret: ghcr_username
+      GHCR_TOKEN:
+        from_secret: ghcr_token
+    commands:
+      - echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
+      - docker push ghcr.io/pzahnen/cosign-test:0.1.0
+
+  sign:
+    image: cgr.dev/chainguard/cosign
+    environment:
+      COSIGN_PRIVATE_KEY:
+        from_secret: cosign_private_key
+      COSIGN_PASSWORD:
+        from_secret: cosign_password
+    commands:
+      - cosign version
+      - echo "$COSIGN_PRIVATE_KEY" | base64 -d > cosign.key
+      - docker pull ghcr.io/pzahnen/cosign-test:0.1.0
+      - cosign sign --key cosign.key ghcr.io/pzahnen/cosign-test:0.1.0 --yes
