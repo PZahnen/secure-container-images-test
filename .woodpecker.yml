@@ -18,6 +18,10 @@ steps:
   sign:
     image: cgr.dev/chainguard/cosign
     environment:
+      GHCR_USERNAME:
+        from_secret: ghcr_username
+      GHCR_TOKEN:
+        from_secret: ghcr_token
       COSIGN_PRIVATE_KEY:
         from_secret: cosign_private_key
       COSIGN_PASSWORD:
@@ -25,5 +29,5 @@ steps:
     commands:
       - cosign version
       - echo "$COSIGN_PRIVATE_KEY" | base64 -d > cosign.key
-      - docker pull ghcr.io/pzahnen/cosign-test:0.1.0
+      - cosign login ghcr.io -u "$GHCR_USERNAME" -p "$GHCR_TOKEN"
       - cosign sign --key cosign.key ghcr.io/pzahnen/cosign-test:0.1.0 --yes
