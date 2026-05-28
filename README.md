@@ -61,5 +61,3 @@ In Woodpecker Secrets setzen:
 cosign_private_key =cosign.key
 cosign_password = genau das Passwort aus Schritt 2
 bei beiden Event manual erlauben
-
-Test
