@@ -32,7 +32,7 @@ Client ID
 Client Secret
 Diese beiden Werte kopierst du.
 In docker-compose.yml eintragen
-In woodpecker-server/docker-compose.yml und woodpecker-server/docker-compose.yml die Platzhalter ersetzen:
+In woodpecker-server/docker-compose.yml die Platzhalter ersetzen:
 
 WOODPECKER_GITEA_CLIENT=REPLACE_WITH_GITEA_CLIENT_ID
 WOODPECKER_GITEA_SECRET=REPLACE_WITH_GITEA_CLIENT_SECRET
@@ -54,16 +54,10 @@ Danach hast du zwei Dateien:
 
 cosign.key (privat)
 cosign.pub (öffentlich)
-Weil deine Pipeline base64 -d nutzt, muss das Secret cosign_private_key base64-codiert sein:
-base64 -i cosign.key | pbcopy
-Dann den kopierten Wert in Woodpecker als Secret cosign_private_key einfügen.
+Dann den kopierten Wert aus cosign.key in Woodpecker als Secret cosign_private_key einfügen.
 
 In Woodpecker Secrets setzen:
 
-cosign_private_key = base64 von cosign.key
+cosign_private_key =cosign.key
 cosign_password = genau das Passwort aus Schritt 2
 bei beiden Event manual erlauben
-
-# Stand:
-
-Klappt alles
