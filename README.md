@@ -37,7 +37,7 @@ In woodpecker-server/docker-compose.yml die Platzhalter ersetzen:
 WOODPECKER_GITEA_CLIENT=REPLACE_WITH_GITEA_CLIENT_ID
 WOODPECKER_GITEA_SECRET=REPLACE_WITH_GITEA_CLIENT_SECRET
 
-# Das noch in Woodpecker machen
+# Zusätzlich in Woodpecker
 
 In Woodpecker dein Repo öffnen
 Settings öffnen
