@@ -4,18 +4,31 @@ when:
 
 steps:
   build:
-    image: moby/buildkit:v0.16.0
+    image: docker:cli
+    commands:
+      - docker build -t ghcr.io/pzahnen/cosign-test:0.1.0 .
+
+  push:
+    image: docker:cli
     environment:
-      DOCKER_BUILDKIT: 1
       GHCR_USERNAME:
         from_secret: ghcr_username
       GHCR_TOKEN:
         from_secret: ghcr_token
     commands:
-      - mkdir -p /root/.docker
-      - AUTH=$(printf '%s' "$GHCR_USERNAME:$GHCR_TOKEN" | base64 | tr -d '\n')
-      - printf '{"auths":{"ghcr.io":{"auth":"%s"}}}\n' "$AUTH" > /root/.docker/config.json
-      - buildctl-daemonless.sh build --frontend dockerfile.v0 --local context=. --local dockerfile=. --opt filename=Dockerfile --output type=image,name=ghcr.io/pzahnen/cosign-test:0.1.0,push=true,oci-mediatypes=true --attest type=sbom --attest type=provenance
+      - echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
+      - docker push ghcr.io/pzahnen/cosign-test:0.1.0
+
+  sbom:
+    image: cgr.dev/chainguard/syft:latest
+    environment:
+      GHCR_USERNAME:
+        from_secret: ghcr_username
+      GHCR_TOKEN:
+        from_secret: ghcr_token
+    commands:
+      - syft login ghcr.io -u "$GHCR_USERNAME" -p "$GHCR_TOKEN"
+      - syft registry:ghcr.io/pzahnen/cosign-test:0.1.0 -o spdx-json=sbom.spdx.json
 
   sign:
     image: cgr.dev/chainguard/cosign
@@ -35,3 +48,6 @@ steps:
       - grep -q "BEGIN .*PRIVATE KEY" cosign.key
       - cosign login ghcr.io -u "$GHCR_USERNAME" -p "$GHCR_TOKEN"
       - cosign sign --key cosign.key ghcr.io/pzahnen/cosign-test:0.1.0 --yes
+      - cosign attest --key cosign.key --type spdxjson --predicate sbom.spdx.json ghcr.io/pzahnen/cosign-test:0.1.0 --yes
+      - printf '{"buildType":"https://woodpecker-ci.org/docker-build","builder":{"id":"woodpecker"},"invocation":{"configSource":{"uri":"git+%s","digest":{"sha1":"%s"},"entryPoint":"Dockerfile"}}}\n' "$CI_REPO_URL" "$CI_COMMIT_SHA" > provenance.json
+      - cosign attest --key cosign.key --type slsaprovenance --predicate provenance.json ghcr.io/pzahnen/cosign-test:0.1.0 --yes
