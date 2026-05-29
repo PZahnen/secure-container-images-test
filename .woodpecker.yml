@@ -4,9 +4,17 @@ when:
 
 steps:
   build:
-    image: docker:cli
+    image: moby/buildkit:latest
+    environment:
+      DOCKER_BUILDKIT: 1
     commands:
-      - docker build -t ghcr.io/pzahnen/cosign-test:0.1.0 .
+      - buildctl-daemonless.sh build \
+        --frontend=dockerfile.v0 \
+        --local context=. \
+        --local dockerfile=. \
+        --output type=image,name=ghcr.io/pzahnen/cosign-test:0.1.0,push=false,oci-mediatypes=true \
+        --sbom=true \
+        --provenance=true
 
   push:
     image: docker:cli
