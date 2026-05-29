@@ -4,22 +4,18 @@ when:
 
 steps:
   build:
-    image: moby/buildkit:latest
+    image: moby/buildkit:v0.16.0
     environment:
       DOCKER_BUILDKIT: 1
-    commands:
-      - buildctl-daemonless.sh build --frontend dockerfile.v0 --local context=. --local dockerfile=. --opt filename=Dockerfile --output type=image,name=ghcr.io/pzahnen/cosign-test:0.1.0,push=false,oci-mediatypes=true --sbom=true --provenance=true
-
-  push:
-    image: docker:cli
-    environment:
       GHCR_USERNAME:
         from_secret: ghcr_username
       GHCR_TOKEN:
         from_secret: ghcr_token
     commands:
-      - echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
-      - docker push ghcr.io/pzahnen/cosign-test:0.1.0
+      - mkdir -p /root/.docker
+      - AUTH=$(printf '%s' "$GHCR_USERNAME:$GHCR_TOKEN" | base64 | tr -d '\n')
+      - printf '{"auths":{"ghcr.io":{"auth":"%s"}}}\n' "$AUTH" > /root/.docker/config.json
+      - buildctl-daemonless.sh build --frontend dockerfile.v0 --local context=. --local dockerfile=. --opt filename=Dockerfile --output type=image,name=ghcr.io/pzahnen/cosign-test:0.1.0,push=true,oci-mediatypes=true --attest type=sbom --attest type=provenance
 
   sign:
     image: cgr.dev/chainguard/cosign
