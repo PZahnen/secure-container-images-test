@@ -1,7 +1,3 @@
-# Cosign
-
-Verifizieren: cosign verify --key cosign.pub ghcr.io/pzahnen/cosign-test:0.1.0
-
 # Repo nach Gitea pushen
 
 git remote set-url origin http://localhost:3000/pzahnen/secure-container-images-test.git
@@ -62,4 +58,11 @@ cosign_private_key =cosign.key
 cosign_password = genau das Passwort aus Schritt 2
 bei beiden Event manual erlauben
 
-Test
+Signatur prüfen:
+cosign verify --key cosign.pub ghcr.io/pzahnen/cosign-test:0.1.0
+
+SBOM-Attestation menschenlesbar anzeigen:
+cosign verify-attestation --key cosign.pub --type spdxjson ghcr.io/pzahnen/cosign-test:0.1.0 | jq -r '.payload' | base64 -D | jq '.predicate'
+
+Provenance-Attestation menschenlesbar anzeigen:
+cosign verify-attestation --key cosign.pub --type slsaprovenance ghcr.io/pzahnen/cosign-test:0.1.0 | jq -r '.payload' | base64 -D | jq '.predicate'
