@@ -31,7 +31,7 @@ steps:
     commands:
       - echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
       - docker pull ghcr.io/pzahnen/cosign-test:0.1.0
-      - docker run --rm --entrypoint /bin/sh -e GHCR_USERNAME -e GHCR_TOKEN anchore/syft:latest -c 'syft login ghcr.io -u "$GHCR_USERNAME" -p "$GHCR_TOKEN" >/dev/null && syft scan registry:ghcr.io/pzahnen/cosign-test:0.1.0 -o spdx-json' > sbom.spdx.json
+      - docker run --rm -e GHCR_USERNAME -e GHCR_TOKEN anchore/syft:latest registry:ghcr.io/pzahnen/cosign-test:0.1.0 --registry-username "$GHCR_USERNAME" --registry-password "$GHCR_TOKEN" -o spdx-json > sbom.spdx.json
 
   sign:
     image: cgr.dev/chainguard/cosign
