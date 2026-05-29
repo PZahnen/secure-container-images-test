@@ -8,7 +8,7 @@ steps:
     environment:
       DOCKER_BUILDKIT: 1
     commands:
-      - buildctl-daemonless.sh build --frontend=dockerfile.v0 --local context=. --local dockerfile=. --frontend-opt filename=Dockerfile --output type=image,name=ghcr.io/pzahnen/cosign-test:0.1.0,push=false,oci-mediatypes=true --sbom=true --provenance=true
+      - buildctl-daemonless.sh build --frontend dockerfile.v0 --local context=. --local dockerfile=. --opt filename=Dockerfile --output type=image,name=ghcr.io/pzahnen/cosign-test:0.1.0,push=false,oci-mediatypes=true --sbom=true --provenance=true
 
   push:
     image: docker:cli
